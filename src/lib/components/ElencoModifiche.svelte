@@ -68,6 +68,10 @@
 		background: #fbe4e2;
 		color: #9b2a20;
 	}
+	.tipo.eliminazione {
+		background: #fbe3e1;
+		color: #8a1f1f;
+	}
 	.tipo.creazione {
 		background: #e6f4ea;
 		color: #2c7a3f;

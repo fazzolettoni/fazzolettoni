@@ -6,7 +6,8 @@
 		associazioni,
 		associazione,
 		errore,
-		testoBottone
+		testoBottone,
+		azione
 	}: {
 		dati: Partial<DatiGruppo>;
 		/** Le associazioni tra cui scegliere. */
@@ -15,7 +16,16 @@
 		associazione?: string;
 		errore?: string;
 		testoBottone: string;
+		/** Action del modulo, se la pagina ne ha più di una. */
+		azione?: string;
 	} = $props();
+
+	// un secondo tocco su "Salva" mentre la pagina carica non deve mandare il modulo due volte
+	let inviando = $state(false);
+	function invia(e: SubmitEvent) {
+		if (inviando) e.preventDefault();
+		inviando = true;
+	}
 
 	const righeLink = $derived([
 		...(dati.link ?? []),
@@ -23,7 +33,7 @@
 	]);
 </script>
 
-<form method="POST">
+<form method="POST" action={azione} onsubmit={invia}>
 	{#if associazioni}
 		<label>
 			Associazione
@@ -134,7 +144,7 @@
 	</label>
 	{#if errore}<p class="errore">{errore}</p>{/if}
 	<p class="nota">Niente dati personali (nomi dei capi, telefoni, email private).</p>
-	<button>{testoBottone}</button>
+	<button disabled={inviando}>{inviando ? 'Salvataggio…' : testoBottone}</button>
 </form>
 
 <style>

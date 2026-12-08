@@ -98,7 +98,7 @@ export interface Revisione<D = unknown> {
 	entita: 'gruppo' | 'fazzolettone';
 	entita_id: string;
 	dati: D;
-	tipo: 'creazione' | 'modifica' | 'ripristino' | 'import';
+	tipo: 'creazione' | 'modifica' | 'ripristino' | 'import' | 'eliminazione';
 	autore: string | null;
 	autore_nome: string | null;
 	commento: string | null;

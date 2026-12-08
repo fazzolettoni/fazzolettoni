@@ -27,14 +27,17 @@ export async function ultimeModifiche(
 	let q = db
 		.from('revisioni')
 		.select(
-			'id, tipo, entita, entita_id, creata_il, commento, autore_nome, autore:autore(id, nome, bannato)'
+			'id, tipo, entita, entita_id, creata_il, commento, autore_nome, nome:dati->>nome, autore:autore(id, nome, bannato)'
 		)
 		.order('id', { ascending: false })
 		.limit(limite);
 	if (utente) q = q.eq('autore', utente);
 	if (!conImport) q = q.neq('tipo', 'import');
 	const { data } = await q;
-	const righe = (data ?? []) as unknown as (Modifica & { entita_id: string })[];
+	// l'eliminazione di un gruppo si mostra una volta sola, non per ogni suo fazzolettone
+	const righe = (
+		(data ?? []) as unknown as (Modifica & { entita_id: string; nome: string | null })[]
+	).filter((r) => !(r.entita === 'fazzolettone' && r.tipo === 'eliminazione'));
 
 	const idF = [
 		...new Set(righe.filter((r) => r.entita === 'fazzolettone').map((r) => r.entita_id))
@@ -65,9 +68,10 @@ export async function ultimeModifiche(
 			};
 		}
 		const g = grup.get(r.entita_id);
+		// un gruppo eliminato non c'è più: il nome viene dalla revisione
 		return {
 			...r,
-			titolo: g ? `${g.nome} · gruppo` : 'gruppo',
+			titolo: `${g?.nome ?? r.nome ?? '?'} · gruppo`,
 			percorso: g ? percorsoGruppo(g) : null
 		};
 	});

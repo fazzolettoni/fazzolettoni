@@ -13,7 +13,8 @@
 		creazione: 'creazione',
 		modifica: 'modifica',
 		ripristino: 'ripristino',
-		import: 'import'
+		import: 'import',
+		eliminazione: 'eliminazione'
 	};
 	const data = (s: string) =>
 		new Date(s).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' });
