@@ -45,6 +45,8 @@ export interface DatiGruppo {
 	 */
 	attivo?: boolean;
 	indirizzo?: Indirizzo | null;
+	/** Casella del gruppo, pubblica: mai quella personale di un capo. */
+	email?: string | null;
 	anno_fondazione?: number | null;
 	/** Vuoto = il gruppo è in attività (salvo attivo: false, chiuso in un anno non noto). */
 	anno_chiusura?: number | null;

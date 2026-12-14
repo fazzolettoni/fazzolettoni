@@ -20,5 +20,9 @@ export function testoAttivita(d: Partial<DatiGruppo> | null | undefined): string
 	return f ? `fondato nel ${f} · in attività` : 'in attività';
 }
 
+/** Controllo semplice: una sola casella, senza spazi né caratteri che cambino il link mailto. */
+export const emailValida = (e: string) =>
+	/^[\w.+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(e);
+
 /** Anni plausibili per un gruppo scout (il primo in Italia è del 1910). */
 export const annoValido = (a: number) => Number.isInteger(a) && a >= 1900 && a <= 2100;

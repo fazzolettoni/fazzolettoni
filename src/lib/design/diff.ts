@@ -49,6 +49,7 @@ const NOMI: Record<string, string> = {
 	url: 'link',
 	nota: 'descrizione',
 	indirizzo: 'sede',
+	email: 'e-mail',
 	associazione: 'associazione',
 	via: 'indirizzo',
 	civico: 'civico',

@@ -1,7 +1,7 @@
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { caricaGruppoPerId, percorsoGruppo } from '#lib/supabase/dati.ts';
 import type { DatiGruppo, Indirizzo, Link } from '#lib/supabase/tipi.ts';
-import { annoValido } from '#lib/gruppi.ts';
+import { annoValido, emailValida } from '#lib/gruppi.ts';
 
 const TIPI_LINK = ['sito', 'scoutwiki', 'facebook', 'instagram', 'altro'];
 
@@ -33,6 +33,8 @@ export function leggiModulo(
 		return { errore: 'Gli anni vanno scritti per intero, es. 1974' };
 	if (fondazione && chiusura && chiusura < fondazione)
 		return { errore: "L'anno di chiusura viene prima di quello di fondazione" };
+	const email = testo('email')?.toLowerCase() ?? null;
+	if (email && !emailValida(email)) return { errore: `E-mail non valida: ${email}` };
 	const indirizzo: Indirizzo = {
 		via: testo('via'),
 		civico: testo('civico'),
@@ -49,6 +51,7 @@ export function leggiModulo(
 			// senza anno di chiusura il gruppo è attivo, salvo "chiuso, anno non noto"
 			attivo: !chiusura && form.get('chiuso_senza_anno') !== 'on',
 			indirizzo: conIndirizzo ? indirizzo : null,
+			email,
 			anno_fondazione: fondazione,
 			anno_chiusura: chiusura,
 			link

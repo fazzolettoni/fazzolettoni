@@ -35,6 +35,7 @@
 						>{indirizzo}</span
 					>{/if}
 			</p>
+			{#if dati?.email}<p class="link"><a href="mailto:{dati.email}">{dati.email}</a></p>{/if}
 			{#if link.length}
 				<p class="link">
 					{#each link as l, i}{#if i}

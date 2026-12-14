@@ -92,6 +92,14 @@
 		</div>
 	</fieldset>
 
+	<label>
+		E-mail del gruppo
+		<input name="email" type="email" value={dati.email ?? ''} placeholder="es. rosolini1@…" />
+		<span class="nota"
+			>Sarà visibile a tutti: solo la casella del gruppo, non quella di un capo.</span
+		>
+	</label>
+
 	<div class="riga">
 		<label>
 			Anno di fondazione
