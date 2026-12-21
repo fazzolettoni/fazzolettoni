@@ -88,7 +88,7 @@
 				type="button"
 				disabled={!vista3D || preparando}
 				title="Immagine 1080×1350 con la vista 3D come la vedi ora: gira il modello per scegliere l'angolo"
-				onclick={scaricaSocial}>{preparando ? 'Preparo…' : 'Instagram'}</button
+				onclick={scaricaSocial}>{preparando ? 'Preparo…' : 'Scarica 3D'}</button
 			>{/if}
 		{#if erroreSocial}<span class="errore-social">{erroreSocial}</span>{/if}
 		{#if dati.affidabilita === 'importato'}<span class="et">importato</span>{/if}
