@@ -3,7 +3,8 @@
 	import { avvisiDesign, renderDesign } from '#lib/design/render.ts';
 	import { testoMateriali } from '#lib/design/materiali.ts';
 	import { TILE } from '#lib/design/tile.svelte.ts';
-	import { scaricaPng, scaricaSvg } from '#lib/design/export.ts';
+	import { scarica, scaricaPng, scaricaSvg } from '#lib/design/export.ts';
+	import { immagineSocial, LATO_FOTO, type Didascalia } from '#lib/design/social.ts';
 	import type { DatiFazzolettone } from '#lib/supabase/tipi.ts';
 	import { linkSicuro, testoFonte } from '#lib/fonti.ts';
 
@@ -12,7 +13,8 @@
 		id,
 		titolo,
 		nomeFile,
-		associazione = null
+		associazione = null,
+		didascalia
 	}: {
 		dati: DatiFazzolettone;
 		id: string;
@@ -20,7 +22,29 @@
 		nomeFile: string;
 		/** Sigla dell'associazione, per il portafazzolettone del 3D. */
 		associazione?: string | null;
+		/** Testi dell'immagine per i social; senza, il pulsante non c'è. */
+		didascalia?: Didascalia;
 	} = $props();
+
+	let vista3D = $state<{ istantanea(w: number, h: number): string } | null>(null);
+	let preparando = $state(false);
+	let erroreSocial = $state<string | null>(null);
+
+	async function scaricaSocial() {
+		if (!vista3D || !didascalia) return;
+		preparando = true;
+		erroreSocial = null;
+		try {
+			// il doppio della misura finale, poi ridotto: bordi più puliti
+			const foto = vista3D.istantanea(LATO_FOTO * 2, LATO_FOTO * 2);
+			const svg = renderDesign(dati.design, { id: 'social', tile: TILE }).svg;
+			scarica(await immagineSocial(foto, svg, didascalia), `${nomeFile}-instagram.png`);
+		} catch (e) {
+			erroreSocial = e instanceof Error ? e.message : String(e);
+		} finally {
+			preparando = false;
+		}
+	}
 
 	const avvisi = $derived(avvisiDesign(dati.design, TILE));
 	const materiali = $derived(testoMateriali(dati.design));
@@ -33,7 +57,7 @@
 		<!-- three.js si scarica a parte, solo nelle pagine che lo mostrano -->
 		<div class="tre">
 			{#await import('./Fazzolettone3D.svelte') then m}
-				<m.default design={dati.design} {associazione} />
+				<m.default bind:this={vista3D} design={dati.design} {associazione} />
 			{/await}
 			<span class="aiuto">trascina per ruotare · rotella per lo zoom</span>
 		</div>
@@ -60,6 +84,13 @@
 			onclick={() => scaricaPng(renderDesign(dati.design, { id: 'x', tile: TILE }).svg, nomeFile)}
 			>PNG</button
 		>
+		{#if didascalia}<button
+				type="button"
+				disabled={!vista3D || preparando}
+				title="Immagine 1080×1350 con la vista 3D come la vedi ora: gira il modello per scegliere l'angolo"
+				onclick={scaricaSocial}>{preparando ? 'Preparo…' : 'Instagram'}</button
+			>{/if}
+		{#if erroreSocial}<span class="errore-social">{erroreSocial}</span>{/if}
 		{#if dati.affidabilita === 'importato'}<span class="et">importato</span>{/if}
 		{#if avvisi.length}<span class="et arancio" title={avvisi.join('\n')}>disegno approssimato</span
 			>{/if}
@@ -175,6 +206,10 @@
 		background: #fff;
 		border-radius: 5px;
 		cursor: pointer;
+	}
+	.errore-social {
+		font-size: 0.75rem;
+		color: #b3261e;
 	}
 	.et {
 		font-size: 0.72rem;

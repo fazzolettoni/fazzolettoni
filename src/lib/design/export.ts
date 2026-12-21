@@ -1,6 +1,6 @@
 /** Export lato browser: SVG così com'è, PNG rasterizzando l'SVG su un canvas. */
 
-function scarica(blob: Blob, nome: string) {
+export function scarica(blob: Blob, nome: string) {
 	const url = URL.createObjectURL(blob);
 	const a = document.createElement('a');
 	a.href = url;

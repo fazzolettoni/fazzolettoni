@@ -35,6 +35,16 @@
 			id="fz-{f.id}"
 			nomeFile="{g.slug}-{f.slug}"
 			associazione={g.associazione}
+			didascalia={{
+				titolo: g.nome,
+				sotto: [
+					g.associazione.toUpperCase(),
+					g.regione,
+					f.data_inizio || f.data_fine ? testoPeriodo(f) : null
+				]
+					.filter(Boolean)
+					.join(' · ')
+			}}
 		/>
 	</article>
 </main>

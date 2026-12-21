@@ -24,6 +24,16 @@
 	let pronto = $state(false);
 	let fazz: Istanza | null = null;
 	let ridisegna = () => {};
+	let scatta: ((w: number, h: number) => string) | null = null;
+
+	/**
+	 * L'inquadratura che si vede ora, ridisegnata a w×h pixel su sfondo trasparente (PNG come
+	 * data URL). Per gli export: chi guarda sceglie l'angolo girando il modello.
+	 */
+	export function istantanea(w: number, h: number): string {
+		if (!scatta || !pronto) throw new Error('Il modello 3D non è ancora pronto');
+		return scatta(w, h);
+	}
 
 	$effect(() => {
 		const d = $state.snapshot(design) as Design;
@@ -52,6 +62,18 @@
 			camera.aspect = w / h;
 			camera.updateProjectionMatrix();
 			ridisegna();
+		};
+		scatta = (w, h) => {
+			renderer.setPixelRatio(1);
+			renderer.setSize(w, h, false);
+			camera.aspect = w / h;
+			camera.updateProjectionMatrix();
+			renderer.render(s, camera);
+			// letto subito dopo il disegno, prima che il browser svuoti il buffer
+			const png = renderer.domElement.toDataURL('image/png');
+			renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+			dimensiona();
+			return png;
 		};
 		const ro = new ResizeObserver(dimensiona);
 		ro.observe(contenitore);

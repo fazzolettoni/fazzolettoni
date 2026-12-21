@@ -15,6 +15,9 @@ const CORPO_MAX = LATO * 0.24;
 
 let carattere: Promise<void> | null = null;
 
+/** Montserrat ExtraBold pronto per i canvas; restituisce il nome della famiglia da usare. */
+export const carattereTitoli = () => caricaCarattere().then(() => FAMIGLIA);
+
 function caricaCarattere(): Promise<void> {
 	carattere ??= new FontFace(FAMIGLIA, `url(${fontUrl})`, { weight: '800' })
 		.load()
