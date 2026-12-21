@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Disegno from './Disegno.svelte';
 	import { avvisiDesign, renderDesign } from '#lib/design/render.ts';
-	import { testoMateriali } from '#lib/design/materiali.ts';
+	import { daRivedereAttuali, testoMateriali } from '#lib/design/materiali.ts';
 	import { TILE } from '#lib/design/tile.svelte.ts';
 	import { scarica, scaricaPng, scaricaSvg } from '#lib/design/export.ts';
 	import { immagineSocial, LATO_FOTO, type Didascalia } from '#lib/design/social.ts';
@@ -48,6 +48,7 @@
 
 	const avvisi = $derived(avvisiDesign(dati.design, TILE));
 	const materiali = $derived(testoMateriali(dati.design));
+	const rivedere = $derived(daRivedereAttuali(dati.design, dati.da_rivedere));
 	const quadrato = $derived(dati.design.forma === 'quadrato');
 </script>
 
@@ -96,9 +97,9 @@
 			>{/if}
 	</div>
 
-	{#if dati.da_rivedere?.length}
+	{#if rivedere.length}
 		<ul class="rivedi">
-			{#each dati.da_rivedere as r}<li>{r}</li>{/each}
+			{#each rivedere as r}<li>{r}</li>{/each}
 		</ul>
 	{/if}
 	{#if materiali}<p class="materiali">{materiali}</p>{/if}

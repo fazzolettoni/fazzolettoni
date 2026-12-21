@@ -350,7 +350,7 @@ export function convertiConRegole(g: GruppoSicilia): Conversione {
 			if (!/all.esterno/i.test(tc)) note.push("Tricolore: assunto il verde all'esterno");
 			coloriFet = ordine.map(colore);
 		} else if (/scozzese|fantasia|quadri/i.test(tc)) {
-			rivedi.push(`Fettuccia a fantasia ("${tc}"): non ancora rappresentabile`);
+			rivedi.push(`Fettuccia a fantasia ("${tc}"): manca l’immagine del motivo`);
 			coloriFet = [{ nome: tc.toLowerCase(), hex: null }];
 		}
 		if (!coloriFet.length)

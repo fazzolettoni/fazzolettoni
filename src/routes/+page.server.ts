@@ -1,5 +1,6 @@
 import { attuali, ordinaFazzolettoni, type GruppoConDati } from '#lib/supabase/dati.ts';
 import { avvisiDesign } from '#lib/design/render.ts';
+import { daRivedereAttuali } from '#lib/design/materiali.ts';
 import { normalizzaNomeColore, STIMA_COLORI } from '#lib/design/colori.ts';
 
 const ORDINE_COLORI = Object.keys(STIMA_COLORI);
@@ -20,7 +21,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		// da rivedere: le note lasciate da chi l'ha inserito più tutto ciò che nel disegno è
 		// sconosciuto o stimato (anche i colori dedotti dal nome): invita a completare i dati.
 		const avvisi = [
-			...(dati?.da_rivedere ?? []),
+			...(dati?.design ? daRivedereAttuali(dati.design, dati.da_rivedere) : []),
 			...(dati?.design ? avvisiDesign(dati.design) : [])
 		];
 		// colore di fondo, per raggruppare e ordinare la griglia: l'ordine è quello di colori.ts

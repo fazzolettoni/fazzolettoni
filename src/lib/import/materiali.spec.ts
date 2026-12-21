@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { completaMateriali, materialeDa } from './materiali';
-import { testoMateriali } from '../design/materiali';
+import { daRivedereAttuali, testoMateriali } from '../design/materiali';
 import { avvisiDesign } from '../design/render';
 import type { Design } from '../design/schema';
 
@@ -57,5 +57,15 @@ describe('avvisi di tutto il fazzolettone', () => {
 		expect(avvisiDesign(d)).toEqual([]);
 		d.fronte.fettucce[0].larghezza_mm = null;
 		expect(avvisiDesign(d).join()).toContain('larghezza sconosciuta');
+	});
+});
+
+describe('note da rivedere', () => {
+	it('la fantasia senza immagine non vale più quando l’immagine c’è', () => {
+		const d = design();
+		const note = ['Fettuccia a fantasia ("Tema scozzese"): non ancora rappresentabile', 'Altro'];
+		expect(daRivedereAttuali(d, note)).toEqual(note);
+		d.fronte.fettucce[0].fantasia = { asset: 'a'.repeat(64) + '.svg' };
+		expect(daRivedereAttuali(d, note)).toEqual(['Altro']);
 	});
 });

@@ -17,3 +17,17 @@ export function testoMateriali(d: Design): string | null {
 	].filter(Boolean);
 	return parti.length ? parti.join(' · ') : null;
 }
+
+/**
+ * Le note «da rivedere» ancora valide. Quella sulla fantasia senza immagine, scritta dagli
+ * import, non vale più quando qualcuno ha caricato l'immagine del motivo.
+ */
+export function daRivedereAttuali(d: Design, note: string[] | null | undefined): string[] {
+	const facce = [d.fronte, d.retro].filter((f) => f != null);
+	const conImmagine = facce.some(
+		(f) => f.fondo.fantasia?.asset || f.fettucce.some((x) => x.fantasia?.asset)
+	);
+	return (note ?? []).filter(
+		(n) => !(conImmagine && /fantasia/i.test(n) && /immagine|rappresentabile/i.test(n))
+	);
+}
