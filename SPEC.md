@@ -158,7 +158,9 @@ Prima bozza, da validare su 8-10 casi reali (§10, fase 0). Ogni campo può esse
 	"lati": ["corto_sx", "corto_dx"],
 	"tratto": null, // fettuccia parziale: { "da_mm": 20, "a_mm": 100 } misurati dal vertice
 	"incrocio": null, // "angolo" (unghiatura a 45°) | "incrociato" (prosegue dritta e si sovrappone): da confermare (§11)
-	"fantasia": null // facoltativa: motivo ripetuto lungo la fettuccia (vedi Fantasia)
+	"fantasia": null, // facoltativa: motivo ripetuto lungo la fettuccia (vedi Fantasia)
+	"materiale": "lana", // facoltativo (vedi Materiale)
+	"profilo": "tubolare" // facoltativo: "piatta" | "tubolare" (tubo cucito lungo il centro)
 }
 ```
 
@@ -169,7 +171,7 @@ Prima bozza, da validare su 8-10 casi reali (§10, fase 0). Ogni campo può esse
 
 ### Materiale
 
-Fondo e fettucce hanno un campo `materiale` facoltativo, scelto da un elenco (cotone, raso, gabardine, lana, seta, nylon, poliestere, cotone misto sintetico; assente = non so). Per ora è solo un dato mostrato nella scheda; più avanti potrà dare al modello 3D lucentezza e trama. I fazzolettoni siciliani lo hanno dai campi «Stoffa» e «Tipo fettuccia» (`scripts/materiali-sicilia.ts`, che riempie solo i materiali mancanti).
+Fondo e fettucce hanno un campo `materiale` facoltativo, scelto da un elenco (cotone, raso, gabardine, lana, seta, nylon, poliestere, cotone misto sintetico; assente = non so). È mostrato nella scheda e nel modello 3D decide trama, riflesso e spessore; se manca si disegna cotone. Il `profilo` di una fettuccia distingue quelle piatte (circa 0,45 mm) dalle tubolari (circa 1 mm, con i bordi gonfi e un solco sulla cucitura centrale); se manca, sono tubolari quelle di lana e nylon. Gli spessori sono indicativi e stanno in `src/lib/tre/rilievo.ts`. I fazzolettoni siciliani lo hanno dai campi «Stoffa» e «Tipo fettuccia» (`scripts/materiali-sicilia.ts`, che riempie solo i materiali mancanti).
 
 ### Fantasia
 

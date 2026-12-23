@@ -8,8 +8,9 @@
 		inquadra,
 		istanza,
 		nuovoRenderer,
-		scena,
-		type Istanza
+		studio,
+		type Istanza,
+		type Studio
 	} from '#lib/tre/modello.ts';
 
 	/** Vista 3D interattiva del fazzolettone indossato (trascina per ruotare). */
@@ -49,12 +50,20 @@
 		const renderer = nuovoRenderer();
 		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 		contenitore.appendChild(renderer.domElement);
-		const s = scena();
 		const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
 		const controlli = new OrbitControls(camera, renderer.domElement);
 		controlli.enableDamping = true;
 
-		ridisegna = () => renderer.render(s, camera);
+		let luci: Studio | null = null;
+		const disegna = () => {
+			if (!luci) return;
+			luci.orienta(controlli.getAzimuthalAngle());
+			renderer.render(luci.scena, camera);
+		};
+		ridisegna = disegna;
+		// anche la rotella muove la camera, fuori dal ciclo: si ascolta l'evento, che copre tutto
+		let mosso = false;
+		controlli.addEventListener('change', () => (mosso = true));
 		const dimensiona = () => {
 			const w = contenitore.clientWidth;
 			const h = contenitore.clientHeight;
@@ -68,7 +77,7 @@
 			renderer.setSize(w, h, false);
 			camera.aspect = w / h;
 			camera.updateProjectionMatrix();
-			renderer.render(s, camera);
+			disegna();
 			// letto subito dopo il disegno, prima che il browser svuoti il buffer
 			const png = renderer.domElement.toDataURL('image/png');
 			renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -81,8 +90,10 @@
 		let attivo = true;
 		const ciclo = () => {
 			if (!attivo) return;
+			// fermo il modello, fermo il disegno: sui telefoni si risparmia batteria
 			controlli.update();
-			ridisegna();
+			if (mosso) disegna();
+			mosso = false;
 			requestAnimationFrame(ciclo);
 		};
 
@@ -90,7 +101,8 @@
 			.then((i) => {
 				if (!attivo) return i.dispose();
 				fazz = i;
-				s.add(i.oggetto);
+				luci = studio(renderer, i.centro);
+				luci.scena.add(i.oggetto);
 				inquadra(camera, i);
 				controlli.target.copy(i.centro);
 				pronto = true;
@@ -104,6 +116,7 @@
 			ro.disconnect();
 			controlli.dispose();
 			fazz?.dispose();
+			luci?.dispose();
 			renderer.dispose();
 			renderer.domElement.remove();
 		};

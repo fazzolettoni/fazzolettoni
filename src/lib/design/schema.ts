@@ -37,8 +37,8 @@ export interface Fantasia {
 }
 
 /**
- * Tessuto del fondo o della fettuccia. Per ora è solo un dato; più avanti potrà dare al 3D
- * lucentezza e trama (bump e reflection map).
+ * Tessuto del fondo o della fettuccia. Nel 3D decide trama, riflesso e spessore
+ * (vedi tre/rilievo.ts).
  */
 export type Materiale =
 	'cotone' | 'raso' | 'gabardine' | 'lana' | 'seta' | 'nylon' | 'poliestere' | 'misto_sintetico';
@@ -53,6 +53,11 @@ export const MATERIALI: Record<Materiale, string> = {
 	poliestere: 'Poliestere',
 	misto_sintetico: 'Cotone misto sintetico'
 };
+
+/** Come è fatta la fettuccia: un nastro piatto, o un tubolare cucito lungo il centro. */
+export type Profilo = 'piatta' | 'tubolare';
+
+export const PROFILI: Record<Profilo, string> = { piatta: 'Piatta', tubolare: 'Tubolare' };
 
 export interface Fondo {
 	tipo: 'tinta_unita' | 'diviso' | 'fantasia';
@@ -90,6 +95,14 @@ export interface Fettuccia {
 	fantasia?: Fantasia | null;
 	/** null o assente = sconosciuto. */
 	materiale?: Materiale | null;
+	/** null o assente = sconosciuto: si deduce dal tessuto (vedi `profiloDi`). */
+	profilo?: Profilo | null;
+}
+
+/** Il profilo di una fettuccia. Se non si sa: tubolare per lana e nylon, piatta per le altre. */
+export function profiloDi(f: Pick<Fettuccia, 'profilo' | 'materiale'>): Profilo {
+	if (f.profilo === 'piatta' || f.profilo === 'tubolare') return f.profilo;
+	return f.materiale === 'lana' || f.materiale === 'nylon' ? 'tubolare' : 'piatta';
 }
 
 export interface Elemento {

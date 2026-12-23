@@ -35,6 +35,7 @@ const NOMI: Record<string, string> = {
 	scala: 'dimensione',
 	rotazione: 'rotazione',
 	materiale: 'tessuto',
+	profilo: 'profilo',
 	data_inizio: 'inizio',
 	data_fine: 'fine',
 	anno: 'anno',

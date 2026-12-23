@@ -4,7 +4,14 @@
 	import FantasiaEditor from './FantasiaEditor.svelte';
 	import MaterialeSelect from './MaterialeSelect.svelte';
 	import { ETICHETTE_LATI, LATI_PER_FORMA, nuovoColore } from '#lib/design/nuovo.ts';
-	import { DEFAULT, type Fettuccia, type Forma, type Lato } from '#lib/design/schema.ts';
+	import {
+		DEFAULT,
+		PROFILI,
+		type Fettuccia,
+		type Forma,
+		type Lato,
+		type Profilo
+	} from '#lib/design/schema.ts';
 
 	let {
 		fettuccia = $bindable(),
@@ -96,6 +103,16 @@
 				/>
 			{/if}
 			<MaterialeSelect bind:materiale={fettuccia.materiale} />
+			<label class="scelta">
+				<span>Tipo</span>
+				<select
+					value={fettuccia.profilo ?? ''}
+					onchange={(e) => (fettuccia.profilo = (e.currentTarget.value || null) as Profilo | null)}
+				>
+					<option value="">non so</option>
+					{#each Object.entries(PROFILI) as [v, nome]}<option value={v}>{nome}</option>{/each}
+				</select>
+			</label>
 		</div>
 
 		<fieldset>

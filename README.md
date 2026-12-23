@@ -109,7 +109,8 @@ pausa dopo una settimana di inattività.
   documentazione - Agesci Sicilia), https://sicilia.agesci.it/fazzolettoni/, pubblicati con il
   loro permesso.
 - Modello 3D del fazzolettone indossato: realizzato per il progetto
-  (`static/modelli/fazzolettone.glb`).
+  (`static/modelli/fazzolettone.glb`). Se cambia, va rilanciato `npx tsx scripts/occlusione.ts`,
+  che ricalcola le ombre tra le pieghe.
 - Il portafazzolettone porta solo la sigla dell'associazione del gruppo; nomi e simboli delle
   associazioni appartengono alle rispettive associazioni.
 - Carattere Montserrat ExtraBold (`@fontsource/montserrat`), licenza SIL Open Font License 1.1.

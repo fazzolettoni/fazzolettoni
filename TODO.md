@@ -28,8 +28,8 @@ Idee e lavori emersi finora, non ancora fatti. Le questioni di progetto ancora a
 
 ## 3D
 
-- [ ] **Resa dei materiali**: usare il tessuto di fondo e fettucce (cotone, raso…) per dare
-      lucentezza e trama al modello (bump map e reflection map).
+- [ ] **Spessori veri delle fettucce**: quelli in `src/lib/tre/rilievo.ts` sono indicativi, da
+      correggere misurando qualche fazzolettone.
 - [ ] **Simbolo dell'associazione sul portafazzolettone**, dove l'associazione dà il permesso.
       Oggi c'è solo la sigla, perché i loghi sono marchi registrati.
 
