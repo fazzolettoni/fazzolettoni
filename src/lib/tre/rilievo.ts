@@ -42,22 +42,22 @@ interface Resa {
 
 /** Spessori indicativi, da correggere misurando fettucce vere. */
 const RESE: Record<Materiale, Resa> = {
-	cotone: { ruvido: 0.85, velluto: 0.15, riflesso: 0, trama: 'tela', spessore: 0.45 },
-	misto_sintetico: { ruvido: 0.7, velluto: 0.1, riflesso: 0, trama: 'tela', spessore: 0.45 },
-	gabardine: { ruvido: 0.7, velluto: 0.1, riflesso: 0.15, trama: 'saia', spessore: 0.45 },
-	lana: { ruvido: 1, velluto: 0.6, riflesso: 0, trama: 'pelo', spessore: 0.7 },
-	raso: { ruvido: 0.3, velluto: 0, riflesso: 0.75, trama: 'liscio', spessore: 0.45 },
-	seta: { ruvido: 0.38, velluto: 0.2, riflesso: 0.5, trama: 'liscio', spessore: 0.45 },
-	poliestere: { ruvido: 0.5, velluto: 0, riflesso: 0.2, trama: 'tela', spessore: 0.45 },
-	nylon: { ruvido: 0.45, velluto: 0, riflesso: 0.2, trama: 'tela', spessore: 0.45 }
+	cotone: { ruvido: 0.85, velluto: 0.15, riflesso: 0, trama: 'tela', spessore: 0.5 },
+	misto_sintetico: { ruvido: 0.7, velluto: 0.1, riflesso: 0, trama: 'tela', spessore: 0.5 },
+	gabardine: { ruvido: 0.7, velluto: 0.1, riflesso: 0.15, trama: 'saia', spessore: 0.5 },
+	lana: { ruvido: 1, velluto: 0.6, riflesso: 0, trama: 'pelo', spessore: 0.77 },
+	raso: { ruvido: 0.3, velluto: 0, riflesso: 0.75, trama: 'liscio', spessore: 0.5 },
+	seta: { ruvido: 0.38, velluto: 0.2, riflesso: 0.5, trama: 'liscio', spessore: 0.5 },
+	poliestere: { ruvido: 0.5, velluto: 0, riflesso: 0.2, trama: 'tela', spessore: 0.5 },
+	nylon: { ruvido: 0.45, velluto: 0, riflesso: 0.2, trama: 'tela', spessore: 0.5 }
 };
 /** Senza informazioni si disegna cotone, come prima. */
 const resa = (m: Materiale | null | undefined) => RESE[m ?? 'cotone'] ?? RESE.cotone;
 
 /** Spessore in mm che corrisponde al bianco nella mappa: due tubolari incrociate e poco più. */
 export const SPESSORE_MAX = 2.5;
-const SPESSORE_TUBOLARE = 1;
-const SPESSORE_TOPPA = 0.6;
+const SPESSORE_TUBOLARE = 1.1;
+const SPESSORE_TOPPA = 0.66;
 
 /**
  * Sezione di una fettuccia: [distanza dal bordo 0–1, altezza 0–1].
@@ -220,7 +220,7 @@ export async function mappe(
 				alto.save();
 				alto.clip(pezzo);
 				alto.globalCompositeOperation = 'difference';
-				const v = 0.08 / SPESSORE_MAX; // appena accennata
+				const v = 0.18 / SPESSORE_MAX;
 				alto.strokeStyle = rgb(v, v, v);
 				alto.lineWidth = 0.7;
 				alto.setLineDash([2.6, 1.2]);

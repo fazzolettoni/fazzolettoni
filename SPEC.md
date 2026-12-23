@@ -171,7 +171,7 @@ Prima bozza, da validare su 8-10 casi reali (§10, fase 0). Ogni campo può esse
 
 ### Materiale
 
-Fondo e fettucce hanno un campo `materiale` facoltativo, scelto da un elenco (cotone, raso, gabardine, lana, seta, nylon, poliestere, cotone misto sintetico; assente = non so). È mostrato nella scheda e nel modello 3D decide trama, riflesso e spessore; se manca si disegna cotone. Il `profilo` di una fettuccia distingue quelle piatte (circa 0,45 mm) dalle tubolari (circa 1 mm, con i bordi gonfi e un solco sulla cucitura centrale); se manca, sono tubolari quelle di lana e nylon. Gli spessori sono indicativi e stanno in `src/lib/tre/rilievo.ts`. I fazzolettoni siciliani lo hanno dai campi «Stoffa» e «Tipo fettuccia» (`scripts/materiali-sicilia.ts`, che riempie solo i materiali mancanti).
+Fondo e fettucce hanno un campo `materiale` facoltativo, scelto da un elenco (cotone, raso, gabardine, lana, seta, nylon, poliestere, cotone misto sintetico; assente = non so). È mostrato nella scheda e nel modello 3D decide trama, riflesso e spessore; se manca si disegna cotone. Il `profilo` di una fettuccia distingue quelle piatte (circa 0,5 mm) dalle tubolari (circa 1,1 mm, con i bordi gonfi e un solco sulla cucitura centrale); se manca, sono tubolari quelle di lana e nylon. Gli spessori sono indicativi e stanno in `src/lib/tre/rilievo.ts`. I fazzolettoni siciliani lo hanno dai campi «Stoffa» e «Tipo fettuccia» (`scripts/materiali-sicilia.ts`, che riempie solo i materiali mancanti).
 
 ### Fantasia
 
