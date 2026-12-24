@@ -9,6 +9,11 @@ export function scarica(blob: Blob, nome: string) {
 	setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Un'immagine già pronta come data URL (per esempio da un canvas WebGL). */
+export async function scaricaDataUrl(dataUrl: string, nome: string) {
+	scarica(await (await fetch(dataUrl)).blob(), nome);
+}
+
 export function scaricaSvg(svg: string, nome: string) {
 	scarica(new Blob([svg], { type: 'image/svg+xml' }), `${nome}.svg`);
 }

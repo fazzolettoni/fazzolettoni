@@ -3,8 +3,8 @@
 	import { avvisiDesign, renderDesign } from '#lib/design/render.ts';
 	import { daRivedereAttuali, testoMateriali } from '#lib/design/materiali.ts';
 	import { TILE } from '#lib/design/tile.svelte.ts';
-	import { scarica, scaricaPng, scaricaSvg } from '#lib/design/export.ts';
-	import { immagineSocial, LATO_FOTO, type Didascalia } from '#lib/design/social.ts';
+	import { scarica, scaricaDataUrl, scaricaPng, scaricaSvg } from '#lib/design/export.ts';
+	import { gradiCasuali, immagineSocial, LATO_FOTO, type Didascalia } from '#lib/design/social.ts';
 	import type { DatiFazzolettone } from '#lib/supabase/tipi.ts';
 	import { linkSicuro, testoFonte } from '#lib/fonti.ts';
 
@@ -22,25 +22,39 @@
 		nomeFile: string;
 		/** Sigla dell'associazione, per il portafazzolettone del 3D. */
 		associazione?: string | null;
-		/** Testi dell'immagine per i social; senza, il pulsante non c'è. */
+		/** Testi della cover per i social; senza, il pulsante non c'è. */
 		didascalia?: Didascalia;
 	} = $props();
 
-	let vista3D = $state<{ istantanea(w: number, h: number): string } | null>(null);
+	let vista3D = $state<{
+		istantanea(lato: number): string;
+		ritratto(lato: number, gradi: number): string;
+	} | null>(null);
 	let preparando = $state(false);
-	let erroreSocial = $state<string | null>(null);
+	let errore3D = $state<string | null>(null);
 
-	async function scaricaSocial() {
+	/** Il fazzolettone come si vede nell'anteprima, su sfondo trasparente. */
+	async function scarica3D() {
+		if (!vista3D) return;
+		errore3D = null;
+		try {
+			await scaricaDataUrl(vista3D.istantanea(2000), `${nomeFile}-3d.png`);
+		} catch (e) {
+			errore3D = e instanceof Error ? e.message : String(e);
+		}
+	}
+
+	async function scaricaCover() {
 		if (!vista3D || !didascalia) return;
 		preparando = true;
-		erroreSocial = null;
+		errore3D = null;
 		try {
 			// il doppio della misura finale, poi ridotto: bordi più puliti
-			const foto = vista3D.istantanea(LATO_FOTO * 2, LATO_FOTO * 2);
+			const foto = vista3D.ritratto(LATO_FOTO * 2, gradiCasuali());
 			const svg = renderDesign(dati.design, { id: 'social', tile: TILE }).svg;
-			scarica(await immagineSocial(foto, svg, didascalia), `${nomeFile}-instagram.png`);
+			scarica(await immagineSocial(foto, svg, didascalia), `${nomeFile}-cover.png`);
 		} catch (e) {
-			erroreSocial = e instanceof Error ? e.message : String(e);
+			errore3D = e instanceof Error ? e.message : String(e);
 		} finally {
 			preparando = false;
 		}
@@ -85,13 +99,19 @@
 			onclick={() => scaricaPng(renderDesign(dati.design, { id: 'x', tile: TILE }).svg, nomeFile)}
 			>PNG</button
 		>
+		<button
+			type="button"
+			disabled={!vista3D || preparando}
+			title="PNG trasparente con la vista 3D come la vedi ora, con la rotazione e lo zoom scelti"
+			onclick={scarica3D}>Scarica 3D</button
+		>
 		{#if didascalia}<button
 				type="button"
 				disabled={!vista3D || preparando}
-				title="Immagine 1080×1350 con la vista 3D come la vedi ora: gira il modello per scegliere l'angolo"
-				onclick={scaricaSocial}>{preparando ? 'Preparo…' : 'Scarica 3D'}</button
+				title="Immagine 1080×1350 con sfondo e didascalia. La rotazione è casuale: cambia a ogni clic"
+				onclick={scaricaCover}>{preparando ? 'Preparo…' : 'Scarica cover'}</button
 			>{/if}
-		{#if erroreSocial}<span class="errore-social">{erroreSocial}</span>{/if}
+		{#if errore3D}<span class="errore-3d">{errore3D}</span>{/if}
 		{#if dati.affidabilita === 'importato'}<span class="et">importato</span>{/if}
 		{#if avvisi.length}<span class="et arancio" title={avvisi.join('\n')}>disegno approssimato</span
 			>{/if}
@@ -208,7 +228,7 @@
 		border-radius: 5px;
 		cursor: pointer;
 	}
-	.errore-social {
+	.errore-3d {
 		font-size: 0.75rem;
 		color: #b3261e;
 	}

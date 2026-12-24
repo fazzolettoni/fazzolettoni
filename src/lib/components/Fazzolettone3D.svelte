@@ -25,15 +25,27 @@
 	let pronto = $state(false);
 	let fazz: Istanza | null = null;
 	let ridisegna = () => {};
-	let scatta: ((w: number, h: number) => string) | null = null;
+	let scatta: ((w: number, h: number, vista?: THREE.PerspectiveCamera) => string) | null = null;
+	let vistaStandard: ((gradi: number) => THREE.PerspectiveCamera) | null = null;
 
 	/**
-	 * L'inquadratura che si vede ora, ridisegnata a w×h pixel su sfondo trasparente (PNG come
-	 * data URL). Per gli export: chi guarda sceglie l'angolo girando il modello.
+	 * La vista di ora (rotazione, zoom e proporzioni del riquadro) ridisegnata su sfondo
+	 * trasparente, con `lato` pixel sul lato lungo. PNG come data URL.
 	 */
-	export function istantanea(w: number, h: number): string {
+	export function istantanea(lato: number): string {
 		if (!scatta || !pronto) throw new Error('Il modello 3D non è ancora pronto');
-		return scatta(w, h);
+		const { clientWidth: w, clientHeight: h } = contenitore;
+		const k = lato / Math.max(w, h);
+		return scatta(Math.round(w * k), Math.round(h * k));
+	}
+
+	/**
+	 * Foto quadrata con l'inquadratura di partenza, girata di `gradi` attorno all'asse verticale:
+	 * non dipende da come è stata mossa la vista, e non la muove. PNG trasparente come data URL.
+	 */
+	export function ritratto(lato: number, gradi: number): string {
+		if (!scatta || !vistaStandard || !pronto) throw new Error('Il modello 3D non è ancora pronto');
+		return scatta(lato, lato, vistaStandard(gradi));
 	}
 
 	$effect(() => {
@@ -55,12 +67,12 @@
 		controlli.enableDamping = true;
 
 		let luci: Studio | null = null;
-		const disegna = () => {
+		const disegna = (vista = camera, angolo = controlli.getAzimuthalAngle()) => {
 			if (!luci) return;
-			luci.orienta(controlli.getAzimuthalAngle());
-			renderer.render(luci.scena, camera);
+			luci.orienta(angolo);
+			renderer.render(luci.scena, vista);
 		};
-		ridisegna = disegna;
+		ridisegna = () => disegna();
 		// anche la rotella muove la camera, fuori dal ciclo: si ascolta l'evento, che copre tutto
 		let mosso = false;
 		controlli.addEventListener('change', () => (mosso = true));
@@ -72,12 +84,13 @@
 			camera.updateProjectionMatrix();
 			ridisegna();
 		};
-		scatta = (w, h) => {
+		scatta = (w, h, vista = camera) => {
 			renderer.setPixelRatio(1);
 			renderer.setSize(w, h, false);
-			camera.aspect = w / h;
-			camera.updateProjectionMatrix();
-			disegna();
+			vista.aspect = w / h;
+			vista.updateProjectionMatrix();
+			// le luci seguono chi guarda
+			disegna(vista, vista === camera ? undefined : vista.rotation.reorder('YXZ').y);
 			// letto subito dopo il disegno, prima che il browser svuoti il buffer
 			const png = renderer.domElement.toDataURL('image/png');
 			renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -105,6 +118,16 @@
 				luci.scena.add(i.oggetto);
 				inquadra(camera, i);
 				controlli.target.copy(i.centro);
+				vistaStandard = (gradi) => {
+					const v = new THREE.PerspectiveCamera(camera.fov);
+					inquadra(v, i);
+					v.position
+						.sub(i.centro)
+						.applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(gradi))
+						.add(i.centro);
+					v.lookAt(i.centro);
+					return v;
+				};
 				pronto = true;
 				dimensiona();
 				ciclo();

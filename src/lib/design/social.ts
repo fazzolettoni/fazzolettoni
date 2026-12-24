@@ -22,6 +22,12 @@ export interface Didascalia {
 	sotto: string;
 }
 
+/** Rotazione della cover, diversa ogni volta: tra 15° e 32°, verso destra o verso sinistra. */
+export function gradiCasuali(caso: () => number = Math.random): number {
+	const ampiezza = 15 + caso() * 17;
+	return caso() < 0.5 ? -ampiezza : ampiezza;
+}
+
 function immagine(src: string): Promise<HTMLImageElement> {
 	return new Promise((ok, ko) => {
 		const img = new Image();
