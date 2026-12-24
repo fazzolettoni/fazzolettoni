@@ -76,7 +76,14 @@
 		});
 		salvando = false;
 		if (error) errore = error.message;
-		else onsalvato(data as string);
+		else {
+			// avviso al progetto, senza aspettarlo: keepalive lo fa finire anche cambiando pagina
+			if (!fazzolettoneId)
+				fetch('/notifica', { method: 'POST', body: data as string, keepalive: true }).catch(
+					() => {}
+				);
+			onsalvato(data as string);
+		}
 	}
 </script>
 

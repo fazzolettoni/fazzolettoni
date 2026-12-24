@@ -19,7 +19,8 @@
 	{:else}
 		<p>
 			Per modificare serve un account. Non c'è nessuna password: inserisci l'email e ricevi un link
-			per entrare. L'email non viene mai mostrata pubblicamente.
+			per entrare. L'email non viene mai mostrata pubblicamente: la vede solo chi gestisce
+			l'archivio, che potrebbe scriverti di persona a proposito dei tuoi contributi.
 		</p>
 		<form method="POST">
 			<input type="hidden" name="poi" value={data.poi} />

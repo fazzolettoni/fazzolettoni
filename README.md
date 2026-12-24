@@ -96,6 +96,9 @@ npx tsx --env-file=.env.local scripts/materiali-sicilia.ts     # tessuti di fond
 3. **Supabase → Authentication → URL Configuration**: _Site URL_ = l'indirizzo del sito, e tra
    i _Redirect URLs_ `https://<indirizzo>/**`. Per le email di accesso serve un SMTP proprio
    (Authentication → Emails): quello integrato scrive solo agli indirizzi del team.
+   Con gli stessi dati in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e
+   `SMTP_MITTENTE` su Vercel, ogni gruppo o fazzolettone creato da un utente manda un'email
+   al progetto, con l'indirizzo dell'autore.
 4. **Amministratore**: dopo il primo accesso,
    `npx tsx --env-file=.env.produzione scripts/ruolo.ts <email> amministratore`
    (`.env.produzione` con URL e chiave di servizio del progetto, mai su git).

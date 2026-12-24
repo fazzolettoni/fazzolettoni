@@ -19,5 +19,16 @@ export const variables = defineEnvVars({
 	ALPHA_PASSWORD: {
 		schema: (v) => v || undefined,
 		description: 'Se impostata, tutto il sito chiede questa password (versione alpha privata)'
+	},
+	SMTP_HOST: {
+		schema: (v) => v || undefined,
+		description: 'Server di posta per le notifiche delle nuove aggiunte. Se manca, non partono'
+	},
+	SMTP_PORT: { schema: (v) => v || undefined, description: 'Porta SMTP (587 se manca)' },
+	SMTP_USER: { schema: (v) => v || undefined, description: 'Utente SMTP' },
+	SMTP_PASSWORD: { schema: (v) => v || undefined, description: 'Password o chiave SMTP' },
+	SMTP_MITTENTE: {
+		schema: (v) => v || undefined,
+		description: 'Indirizzo da cui partono le notifiche, abilitato dal servizio di posta'
 	}
 });

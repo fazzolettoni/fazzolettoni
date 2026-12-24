@@ -2,6 +2,7 @@ import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { caricaGruppoPerId, percorsoGruppo } from '#lib/supabase/dati.ts';
 import type { DatiGruppo, Indirizzo, Link } from '#lib/supabase/tipi.ts';
 import { annoValido, emailValida } from '#lib/gruppi.ts';
+import { notificaCreazione } from './notifica.ts';
 
 const TIPI_LINK = ['sito', 'scoutwiki', 'facebook', 'instagram', 'altro'];
 
@@ -62,10 +63,11 @@ export function leggiModulo(
 
 /** Salva e porta alla pagina del gruppo (l'URL può essere cambiato). */
 export async function salvaGruppo(
-	{ request, locals, url }: RequestEvent,
+	event: RequestEvent,
 	id: string | null,
 	associazioneFissa: string | null
 ) {
+	const { request, locals, url } = event;
 	if (!locals.utente) redirect(303, `/accedi?poi=${encodeURIComponent(url.pathname)}`);
 	const form = await request.formData();
 	const letto = leggiModulo(form);
@@ -79,6 +81,7 @@ export async function salvaGruppo(
 		p_commento: letto.commento
 	});
 	if (error) return fail(400, { errore: error.message });
+	if (!id) await notificaCreazione(event, 'gruppo', data as string);
 	const g = await caricaGruppoPerId(locals.supabase, data as string);
 	redirect(303, g ? percorsoGruppo(g) : '/');
 }
