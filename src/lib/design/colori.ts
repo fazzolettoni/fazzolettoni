@@ -50,3 +50,11 @@ export function normalizzaNomeColore(nome: string): string {
 	const n = nome.trim().toLowerCase().replace(/\s+/g, ' ');
 	return SINONIMI_COLORI[n] ?? n;
 }
+
+/** Legge un codice hex scritto a mano ("1D3F8F", "#abc") → "#1d3f8f". null se non è valido. */
+export function leggiHex(testo: string): string | null {
+	const h = testo.trim().replace(/^#/, '').toLowerCase();
+	if (/^[0-9a-f]{6}$/.test(h)) return `#${h}`;
+	if (/^[0-9a-f]{3}$/.test(h)) return `#${[...h].map((c) => c + c).join('')}`;
+	return null;
+}

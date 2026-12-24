@@ -146,7 +146,7 @@ Prima bozza, da validare su 8-10 casi reali (§10, fase 0). Ogni campo può esse
 
 - L'utente sceglie il colore esadecimale (con il color picker o il contagocce su una foto) e scrive **il nome che il gruppo usa davvero**, come stringa libera.
 - Il sistema calcola in silenzio una **famiglia cromatica** dal colore esadecimale (blu, rosso, verde…), usata solo per la ricerca. Così "tutti i fazzolettoni blu" trova anche azzurro, celeste e blu notte.
-- Per i dati importati che hanno solo il nome, un piccolo dizionario dà un colore esadecimale indicativo con `approssimato: true`.
+- Per i dati importati che hanno solo il nome, un piccolo dizionario dà un colore esadecimale indicativo con `approssimato: true`. Nell'editor si può confermare così com'è, senza scegliere un altro colore.
 
 ### Fettuccia
 
