@@ -33,6 +33,13 @@ Idee e lavori emersi finora, non ancora fatti. Le questioni di progetto ancora a
 - [ ] **Simbolo dell'associazione sul portafazzolettone**, dove l'associazione dà il permesso.
       Oggi c'è solo la sigla, perché i loghi sono marchi registrati.
 
+## Altre rese
+
+- [ ] **Resa piatta in SVG**, accanto al 3D: il fazzolettone come semplice rettangolo di colori
+      con i bordi, sul modello di quelle di ScoutWiki
+      ([esempio](https://it.scoutwiki.org/File:Bordered_0000ff-ffff00.svg)). Utile per elenchi,
+      anteprime leggere ed esportazione.
+
 ## Dati
 
 - [ ] **Tessuti non riconosciuti** nella raccolta siciliana: «Cotone e raso» e le descrizioni
