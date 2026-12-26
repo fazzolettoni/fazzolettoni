@@ -33,7 +33,13 @@ returns table (utente uuid, email text, gettone uuid, fino bigint, modifiche jso
 language sql security definer set search_path = public stable as $$
 	with recenti as (
 		select r.*, f.slug as f_slug,
-			coalesce(f.gruppo_id, (r.dati #>> '{gruppo,id}')::uuid) as gruppo_id,
+			-- i dati li scrivono gli utenti: un id non valido non deve bloccare il riepilogo di tutti
+			case
+				when f.id is not null then f.gruppo_id
+				when r.entita = 'fazzolettone' and r.tipo = 'eliminazione'
+					and r.dati #>> '{gruppo,id}' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+				then (r.dati #>> '{gruppo,id}')::uuid
+			end as gruppo_id,
 			case when f.id is null then nullif(r.dati -> 'data_inizio', 'null') else f.data_inizio end
 				as data_inizio,
 			case when f.id is null then nullif(r.dati -> 'data_fine', 'null') else f.data_fine end
