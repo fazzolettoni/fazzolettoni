@@ -27,17 +27,22 @@ export async function ultimeModifiche(
 	let q = db
 		.from('revisioni')
 		.select(
-			'id, tipo, entita, entita_id, creata_il, commento, autore_nome, nome:dati->>nome, autore:autore(id, nome, bannato)'
+			'id, tipo, entita, entita_id, creata_il, commento, autore_nome, nome:dati->>nome, gruppo_nome:dati->gruppo->>nome, autore:autore(id, nome, bannato)'
 		)
 		.order('id', { ascending: false })
 		.limit(limite);
 	if (utente) q = q.eq('autore', utente);
 	if (!conImport) q = q.neq('tipo', 'import');
 	const { data } = await q;
-	// l'eliminazione di un gruppo si mostra una volta sola, non per ogni suo fazzolettone
+	// l'eliminazione di un gruppo si mostra una volta sola, non per ogni suo fazzolettone;
+	// quella di un singolo fazzolettone si riconosce perché porta il nome del gruppo
 	const righe = (
-		(data ?? []) as unknown as (Modifica & { entita_id: string; nome: string | null })[]
-	).filter((r) => !(r.entita === 'fazzolettone' && r.tipo === 'eliminazione'));
+		(data ?? []) as unknown as (Modifica & {
+			entita_id: string;
+			nome: string | null;
+			gruppo_nome: string | null;
+		})[]
+	).filter((r) => !(r.entita === 'fazzolettone' && r.tipo === 'eliminazione' && !r.gruppo_nome));
 
 	const idF = [
 		...new Set(righe.filter((r) => r.entita === 'fazzolettone').map((r) => r.entita_id))
@@ -61,9 +66,10 @@ export async function ultimeModifiche(
 		if (r.entita === 'fazzolettone') {
 			const f = fazz.get(r.entita_id);
 			const g = f?.gruppo as unknown as Gruppo | undefined;
+			const nome = g?.nome ?? r.gruppo_nome;
 			return {
 				...r,
-				titolo: g ? `${g.nome} · fazzolettone` : 'fazzolettone',
+				titolo: nome ? `${nome} · fazzolettone` : 'fazzolettone',
 				percorso: f && g ? percorsoFazzolettone(g, f) : null
 			};
 		}

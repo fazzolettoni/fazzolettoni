@@ -9,6 +9,7 @@
 	let { data }: PageProps = $props();
 	const g = $derived(data.gruppo);
 	const base = $derived(percorsoGruppo(g));
+	const admin = $derived(data.profilo?.ruolo === 'amministratore');
 	const inUso = $derived(g.fazzolettoni.filter((f) => data.inUso.includes(f.id)));
 	const altri = $derived(g.fazzolettoni.filter((f) => !data.inUso.includes(f.id)));
 	const link = $derived(g.rev?.dati.link ?? []);
@@ -63,6 +64,7 @@
 					<a class="bottone" href="/editor?fazzolettone={f.id}">Modifica</a>
 					<a href="{percorsoFazzolettone(g, f)}/storico">Storico</a>
 					<a href={percorsoFazzolettone(g, f)}>Link</a>
+					{#if admin}<a class="elimina" href="{percorsoFazzolettone(g, f)}#elimina">Elimina</a>{/if}
 				</nav>
 			</div>
 			<SchedaFazzolettone
@@ -214,5 +216,8 @@
 		margin-top: 1.5rem;
 		font-size: 0.9rem;
 		color: #777;
+	}
+	nav a.elimina {
+		color: #b3261e;
 	}
 </style>

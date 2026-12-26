@@ -1,8 +1,8 @@
-import { error, redirect } from '@sveltejs/kit';
-import { caricaGruppo, redirectStorico } from '#lib/supabase/dati.ts';
+import { error, fail, redirect } from '@sveltejs/kit';
+import { caricaGruppo, percorsoGruppo, redirectStorico } from '#lib/supabase/dati.ts';
 import { seguite } from '#lib/server/segue.ts';
 import type { DatiFazzolettone, Revisione } from '#lib/supabase/tipi.ts';
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const g = await caricaGruppo(locals.supabase, params.associazione, params.regione, params.gruppo);
@@ -38,4 +38,25 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		segue: ids.includes(f.id),
 		segueGruppo: ids.includes(g.id)
 	};
+};
+
+export const actions: Actions = {
+	elimina: async ({ params, locals, request }) => {
+		if (locals.profilo?.ruolo !== 'amministratore') error(403, 'Solo gli amministratori');
+		const g = await caricaGruppo(
+			locals.supabase,
+			params.associazione,
+			params.regione,
+			params.gruppo
+		);
+		const f = g?.fazzolettoni.find((x) => x.slug === params.periodo);
+		if (!g || !f) error(404, 'Fazzolettone non trovato');
+		const motivo = String((await request.formData()).get('motivo') ?? '').trim();
+		const { error: e } = await locals.supabase.rpc('elimina_fazzolettone', {
+			p_id: f.id,
+			p_motivo: motivo
+		});
+		if (e) return fail(400, { erroreElimina: e.message });
+		redirect(303, percorsoGruppo(g));
+	}
 };

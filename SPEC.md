@@ -259,11 +259,11 @@ Gruppi e fazzolettoni hanno una tabella di revisioni **append-only**:
 
 ### Ruoli
 
-| Ruolo             | Può                                                                      |
-| ----------------- | ------------------------------------------------------------------------ |
-| Utente registrato | Creare e modificare gruppi, fazzolettoni, asset e foto                   |
-| Moderatore        | Rollback, ban, rimozione di asset e foto, risoluzione delle segnalazioni |
-| Amministratore    | Gestione dei ruoli e della configurazione                                |
+| Ruolo             | Può                                                                              |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Utente registrato | Creare e modificare gruppi, fazzolettoni, asset e foto                           |
+| Moderatore        | Rollback, ban, rimozione di asset e foto, risoluzione delle segnalazioni         |
+| Amministratore    | Gestione dei ruoli e della configurazione, eliminazione di gruppi e fazzolettoni |
 
 ### Anti-vandalismo
 
