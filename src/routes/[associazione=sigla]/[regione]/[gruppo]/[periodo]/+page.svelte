@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Segui from '#lib/components/Segui.svelte';
 	import SchedaFazzolettone from '#lib/components/SchedaFazzolettone.svelte';
 	import { percorsoFazzolettone, percorsoGruppo, testoPeriodo } from '#lib/supabase/dati.ts';
 	import type { PageProps } from './$types';
@@ -19,6 +20,8 @@
 	<header>
 		<h1>{g.nome} <span>{testoPeriodo(f)}</span></h1>
 		<nav>
+			{#if data.segueGruppo}<span class="segui-gruppo">✓ Segui già il gruppo</span>
+			{:else}{#key f.id}<Segui entita="fazzolettone" id={f.id} segue={data.segue} />{/key}{/if}
 			<a class="bottone" href="/editor?fazzolettone={f.id}">Modifica</a>
 			<a href="{base}/storico">Storico</a>
 		</nav>
@@ -86,6 +89,10 @@
 		color: #fff;
 		padding: 0.3rem 0.8rem;
 		border-radius: 6px;
+	}
+	.segui-gruppo {
+		color: #666;
+		font-size: 0.9rem;
 	}
 	.vecchia {
 		background: #fff1d6;

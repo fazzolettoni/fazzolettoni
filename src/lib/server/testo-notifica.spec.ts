@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { testoNotifica, type DatiNotifica } from './testo-notifica';
+import {
+	testoBenvenuto,
+	testoIscrizione,
+	testoNotifica,
+	type DatiNotifica
+} from './testo-notifica';
 
 const dati: DatiNotifica = {
 	entita: 'fazzolettone',
@@ -23,5 +28,21 @@ describe('testoNotifica', () => {
 	it("tiene l'oggetto su una riga sola", () => {
 		const { oggetto } = testoNotifica({ ...dati, entita: 'gruppo', gruppo: 'Prova\r\nBcc: x 1' });
 		expect(oggetto).toBe('Nuovo gruppo: Prova Bcc: x 1');
+	});
+});
+
+describe('testoIscrizione', () => {
+	it("riporta nome ed email dell'iscritto", () => {
+		const { oggetto, testo } = testoIscrizione({ nome: 'utente-abc123', email: 'a@example.com' });
+		expect(oggetto).toBe('Nuovo iscritto: utente-abc123');
+		expect(testo).toContain('Email: a@example.com');
+	});
+});
+
+describe('testoBenvenuto', () => {
+	it('porta alla guida e lascia un contatto', () => {
+		const { testo } = testoBenvenuto();
+		expect(testo).toContain('https://github.com/fazzolettoni/fazzolettoni/discussions/2');
+		expect(testo).toContain('archiviofazzolettoni@gmail.com');
 	});
 });

@@ -20,7 +20,8 @@
 		<p>
 			Per modificare serve un account. Non c'è nessuna password: inserisci l'email e ricevi un link
 			per entrare. L'email non viene mai mostrata pubblicamente: la vede solo chi gestisce
-			l'archivio, che potrebbe scriverti di persona a proposito dei tuoi contributi.
+			l'archivio, che potrebbe scriverti di persona a proposito dei tuoi contributi. Quando cambiano
+			le pagine che crei o segui ricevi un riepilogo, che puoi spegnere dal profilo.
 		</p>
 		<form method="POST">
 			<input type="hidden" name="poi" value={data.poi} />

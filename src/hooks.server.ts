@@ -11,7 +11,9 @@ import type { Profilo } from '#lib/supabase/tipi.ts';
  * Il cookie contiene un'impronta della password: cambiandola, tutti devono rientrare.
  */
 const alpha: Handle = async ({ event, resolve }) => {
-	if (!ALPHA_PASSWORD || event.url.pathname === '/alpha') return resolve(event);
+	// /riepilogo lo chiama Vercel, e controlla da sé chi chiama
+	if (!ALPHA_PASSWORD || ['/alpha', '/riepilogo'].includes(event.url.pathname))
+		return resolve(event);
 	if (event.cookies.get(COOKIE_ALPHA) !== (await impronta(ALPHA_PASSWORD))) {
 		if (event.request.method !== 'GET') return new Response('Accesso riservato', { status: 403 });
 		redirect(303, `/alpha?poi=${encodeURIComponent(event.url.pathname + event.url.search)}`);

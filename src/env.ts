@@ -20,6 +20,14 @@ export const variables = defineEnvVars({
 		schema: (v) => v || undefined,
 		description: 'Se impostata, tutto il sito chiede questa password (versione alpha privata)'
 	},
+	SUPABASE_SERVICE_ROLE_KEY: {
+		schema: (v) => v || undefined,
+		description: 'Chiave riservata di Supabase, solo per il riepilogo giornaliero via email'
+	},
+	CRON_SECRET: {
+		schema: (v) => v || undefined,
+		description: 'Vercel la manda quando avvia il riepilogo giornaliero. Se manca, non parte'
+	},
 	SMTP_HOST: {
 		schema: (v) => v || undefined,
 		description: 'Server di posta per le notifiche delle nuove aggiunte. Se manca, non partono'

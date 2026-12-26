@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { caricaGruppo, redirectStorico } from '#lib/supabase/dati.ts';
+import { seguite } from '#lib/server/segue.ts';
 import type { DatiFazzolettone, Revisione } from '#lib/supabase/tipi.ts';
 import type { PageServerLoad } from './$types';
 
@@ -29,5 +30,12 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		if (!data) error(404, 'Versione non trovata');
 		versione = data as Versione;
 	}
-	return { gruppo: g, fazzolettone: f, versione };
+	const ids = await seguite(locals, [g.id, f.id]);
+	return {
+		gruppo: g,
+		fazzolettone: f,
+		versione,
+		segue: ids.includes(f.id),
+		segueGruppo: ids.includes(g.id)
+	};
 };

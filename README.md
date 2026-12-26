@@ -97,8 +97,12 @@ npx tsx --env-file=.env.local scripts/materiali-sicilia.ts     # tessuti di fond
    i _Redirect URLs_ `https://<indirizzo>/**`. Per le email di accesso serve un SMTP proprio
    (Authentication → Emails): quello integrato scrive solo agli indirizzi del team.
    Con gli stessi dati in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e
-   `SMTP_MITTENTE` su Vercel, ogni gruppo o fazzolettone creato da un utente manda un'email
-   al progetto, con l'indirizzo dell'autore.
+   `SMTP_MITTENTE` su Vercel, ogni nuovo iscritto e ogni gruppo o fazzolettone creato da un
+   utente mandano un'email al progetto, con l'indirizzo della persona. Chi si iscrive riceve
+   un'email di benvenuto (testo in `src/lib/server/testo-notifica.ts`).
+   Ogni giorno (`vercel.json`, ora UTC) `/riepilogo` manda a ogni utente le novità delle pagine
+   che segue: servono anche `SUPABASE_SERVICE_ROLE_KEY` e `CRON_SECRET`, una stringa casuale di
+   almeno 16 caratteri.
 4. **Amministratore**: dopo il primo accesso,
    `npx tsx --env-file=.env.produzione scripts/ruolo.ts <email> amministratore`
    (`.env.produzione` con URL e chiave di servizio del progetto, mai su git).

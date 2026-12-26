@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { attuali, caricaGruppo, redirectStorico } from '#lib/supabase/dati.ts';
+import { seguite } from '#lib/server/segue.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -13,5 +14,6 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		error(404, 'Gruppo non trovato');
 	}
 	const inUso = new Set(attuali(g.fazzolettoni).map((f) => f.id));
-	return { gruppo: g, inUso: [...inUso] };
+	const segue = (await seguite(locals, [g.id])).length > 0;
+	return { gruppo: g, inUso: [...inUso], segue };
 };

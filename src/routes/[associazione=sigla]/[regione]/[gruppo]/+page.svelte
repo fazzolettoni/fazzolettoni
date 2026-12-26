@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Segui from '#lib/components/Segui.svelte';
 	import Disegno from '#lib/components/Disegno.svelte';
 	import SchedaFazzolettone from '#lib/components/SchedaFazzolettone.svelte';
 	import { percorsoFazzolettone, percorsoGruppo, testoPeriodo } from '#lib/supabase/dati.ts';
@@ -45,6 +46,7 @@
 			{/if}
 		</div>
 		<nav>
+			{#key g.id}<Segui entita="gruppo" id={g.id} segue={data.segue} />{/key}
 			<a href="{base}/modifica">Modifica gruppo</a>
 			<a href="{base}/storico">Storico del gruppo</a>
 		</nav>
