@@ -1,14 +1,17 @@
 <script lang="ts">
+	import Elimina from '#lib/components/Elimina.svelte';
 	import Segui from '#lib/components/Segui.svelte';
 	import SchedaFazzolettone from '#lib/components/SchedaFazzolettone.svelte';
 	import { percorsoFazzolettone, percorsoGruppo, testoPeriodo } from '#lib/supabase/dati.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	const g = $derived(data.gruppo);
 	const f = $derived(data.fazzolettone);
 	const dati = $derived(data.versione?.dati ?? f.rev.dati);
 	const base = $derived(percorsoFazzolettone(g, f));
+	// non mentre si guarda una versione passata: si elimina il fazzolettone intero
+	const puoEliminare = $derived(data.profilo?.ruolo === 'amministratore' && !data.versione);
 </script>
 
 <svelte:head><title>{g.nome} · {testoPeriodo(f)} · Fazzolettoni</title></svelte:head>
@@ -24,6 +27,7 @@
 			{:else}{#key f.id}<Segui entita="fazzolettone" id={f.id} segue={data.segue} />{/key}{/if}
 			<a class="bottone" href="/editor?fazzolettone={f.id}">Modifica</a>
 			<a href="{base}/storico">Storico</a>
+			{#if puoEliminare}<a class="elimina" href="#elimina">Elimina</a>{/if}
 		</nav>
 	</header>
 	{#if data.versione}
@@ -50,6 +54,16 @@
 			}}
 		/>
 	</article>
+	{#if puoEliminare}
+		<Elimina
+			titolo="Elimina il fazzolettone"
+			domanda="Eliminare il fazzolettone di «{g.nome}» ({testoPeriodo(f)})?"
+			errore={form?.erroreElimina}
+		>
+			Per i fazzolettoni inseriti per errore o due volte. Il gruppo e gli altri suoi fazzolettoni
+			restano; nello storico delle modifiche resta traccia, con il motivo.
+		</Elimina>
+	{/if}
 </main>
 
 <style>
@@ -89,6 +103,9 @@
 		color: #fff;
 		padding: 0.3rem 0.8rem;
 		border-radius: 6px;
+	}
+	nav a.elimina {
+		color: #b3261e;
 	}
 	.segui-gruppo {
 		color: #666;

@@ -92,6 +92,21 @@ atteso(
 		.error
 );
 
+for (const [cosa, p_id] of [
+	['gruppo', g!.id],
+	['fazzolettone', f.id]
+]) {
+	const args = { p_id, p_motivo: 'x' };
+	atteso(
+		`anonimo: non può eliminare un ${cosa}`,
+		!!(await anon.rpc(`elimina_${cosa}`, args)).error
+	);
+	atteso(
+		`utente: non può eliminare un ${cosa}`,
+		!!(await utente.rpc(`elimina_${cosa}`, args)).error
+	);
+}
+
 const dati = structuredClone(f.rev.dati) as {
 	design: { fronte: { fondo: { colori: { hex: string; nome: string }[] } } };
 };
