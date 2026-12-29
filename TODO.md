@@ -14,6 +14,11 @@ Idee e lavori emersi finora, non ancora fatti. Le questioni di progetto ancora a
 - [ ] **Email dei commit**: per i commit futuri usare l'indirizzo «noreply» di GitHub, se non si
       vuole il proprio indirizzo visibile nel repository pubblico.
 - [ ] **Nome e dominio** del progetto (oggi `fazzolettoni.vercel.app`).
+- [ ] **Sito installabile come app** (PWA), solo il livello minimo: un manifest con nome, colori e
+      icone ricavate dalla favicon, più i tag in `src/app.html`. Niente service worker né offline.
+      Da fare dopo la scelta del dominio, perché l'app installata resta legata all'indirizzo. Su
+      iPhone il link di accesso si apre in Safari e non nell'app: serve anche l'accesso con un
+      codice ricevuto via email.
 - [ ] **Limiti per i nuovi utenti**: un tetto a modifiche e caricamenti nei primi giorni.
 
 ## Immagini: fantasie, loghi e toppe
