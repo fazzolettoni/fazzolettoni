@@ -3,7 +3,16 @@
  * ombre tra le pieghe già calcolate nei vertici.
  */
 import * as THREE from 'three';
-import { SPESSORE_MAX, type Mappe } from './rilievo';
+import { SPESSORE_MAX, TRAMA_MAX, type Mappe } from './rilievo';
+
+/**
+ * Dove si incontrano due versi opposti la mappa dà un vettore nullo: three lo normalizza così
+ * com'è e il pixel esce nero.
+ */
+const RIFLESSO = THREE.ShaderChunk.lights_physical_fragment.replace(
+	'normalize( 2.0 * anisotropyPolar.rg - vec2( 1.0 ) )',
+	'normalize( 2.0 * anisotropyPolar.rg - vec2( 1.0 ) + vec2( 1e-4, 0.0 ) )'
+);
 
 /** Un millimetro di stoffa nelle unità della mesh. */
 const MM_MODELLO = 0.0935;
@@ -93,14 +102,18 @@ export function tessuto(): Tessuto {
 					if (t < 1.5) return 0.14 * abs(sin((mm.x + mm.y * 0.35) / 1.5 * PI)); // saia
 					if (t < 2.5) // pelo: fibre arruffate, senza una direzione
 						return 0.16 * rumore(mm * vec2(3.9, 2.6)) + 0.11 * rumore(mm.yx * vec2(8.3, 4.7) + 7.0);
-					return 0.0;
+					if (t < 3.5) return 0.0; // liscio
+					// nastro: fili fini, lungo e di traverso alla fettuccia (che nelle UV sta a 45 gradi)
+					vec2 q = vec2(mm.x + mm.y, mm.x - mm.y) * 0.7071 / 0.62 * PI;
+					float sopra = step(0.0, sin(q.x) * sin(q.y));
+					return 0.05 * mix(abs(sin(q.x)), abs(sin(q.y)), sopra);
 				}`
 			)
 			.replace(
 				'#include <color_fragment>',
 				/* glsl */ `#include <color_fragment>
 				vec4 superficie = texture2D(tSuperficie, vTessuto);
-				float tipoTrama = floor(superficie.b * 3.0 + 0.5);
+				float tipoTrama = floor(superficie.b * ${TRAMA_MAX.toFixed(1)} + 0.5);
 				vec2 stoffa = vTessuto * vec2(uLarghezza, uLarghezza * 0.5);
 				if (tipoTrama == 2.0)
 					diffuseColor.rgb *= 0.72 + 0.56 * (0.65 * rumore(stoffa * vec2(4.3, 2.9)) + 0.35 * rumore(stoffa * 0.8));`
@@ -135,7 +148,12 @@ export function tessuto(): Tessuto {
 			)
 			.replace(
 				'#include <lights_physical_fragment>',
-				/* glsl */ `#include <lights_physical_fragment>
+				/* glsl */ `${RIFLESSO}
+				// i fili sintetici lucidi riflettono più di una superficie liscia (più strati di fibre),
+				// e il riflesso prende un po' il colore del filo
+				if (tipoTrama > 3.5)
+					material.specularColor = material.specularColorBlended =
+						0.13 * mix(vec3(1.0), diffuseColor.rgb, 0.35);
 				material.sheenColor = mix(vec3(1.0), diffuseColor.rgb, 0.8) * superficie.r
 					* (1.0 - smoothstep(0.4, 1.5, length(pendenza))); // niente alone sugli spigoli`
 			)

@@ -25,8 +25,13 @@ import {
 /** Quale parte del disegno finisce su una faccia del modello (vedi `textureDi` in modello.ts). */
 export type Parte = 'tutta' | 'sotto' | 'sopra';
 
-/** Disegno della superficie: tela, saia (gabardine), pelo (lana), liscio (raso e seta). */
-const TRAME = { tela: 0, saia: 1, pelo: 2, liscio: 3 } as const;
+/**
+ * Disegno della superficie: tela, saia (gabardine), pelo (lana), liscio (raso e seta), nastro
+ * (fili fini e fitti, lungo la fettuccia: il poliestere).
+ */
+const TRAME = { tela: 0, saia: 1, pelo: 2, liscio: 3, nastro: 4 } as const;
+/** Il numero più alto di TRAME: nella mappa vale 1. */
+export const TRAMA_MAX = 4;
 
 interface Resa {
 	/** 0 = specchio, 1 = opaco. */
@@ -48,7 +53,7 @@ const RESE: Record<Materiale, Resa> = {
 	lana: { ruvido: 1, velluto: 0.6, riflesso: 0, trama: 'pelo', spessore: 0.77 },
 	raso: { ruvido: 0.3, velluto: 0, riflesso: 0.75, trama: 'liscio', spessore: 0.5 },
 	seta: { ruvido: 0.38, velluto: 0.2, riflesso: 0.5, trama: 'liscio', spessore: 0.5 },
-	poliestere: { ruvido: 0.5, velluto: 0, riflesso: 0.2, trama: 'tela', spessore: 0.5 },
+	poliestere: { ruvido: 0.36, velluto: 0, riflesso: 0.45, trama: 'nastro', spessore: 0.5 },
 	nylon: { ruvido: 0.45, velluto: 0, riflesso: 0.2, trama: 'tela', spessore: 0.5 }
 };
 /** Senza informazioni si disegna cotone, come prima. */
@@ -135,7 +140,7 @@ export async function mappe(
 	}
 	const segno = parte === 'sopra' ? -1 : 1;
 
-	const superficie = (r: Resa) => rgb(r.velluto, r.ruvido, TRAME[r.trama] / 3);
+	const superficie = (r: Resa) => rgb(r.velluto, r.ruvido, TRAME[r.trama] / TRAMA_MAX);
 	/** Il riflesso corre di traverso ai fili, che seguono la direzione `u`. */
 	const direzione = (u: P, forza: number) => rgb(0.5 - 0.5 * u.y * segno, 0.5 + 0.5 * u.x, forza);
 
@@ -199,13 +204,24 @@ export async function mappe(
 				b.a.y + n.y * (d0 + w)
 			);
 			const smusso = Math.min(0.5 / w, 0.25);
+			// i nastri di poliestere hanno la cimosa: un cordoncino di circa 1,5 mm lungo i bordi
+			const cimosa = r.trama === 'nastro' && w >= 8;
 			const sezione: [number, number][] = tubolare
 				? TUBOLARE
-				: [
-						[0, 0.3],
-						[smusso, 1],
-						[0.5, 1]
-					];
+				: cimosa
+					? [
+							[0, 0.5],
+							[0.4 / w, 1.35],
+							[1 / w, 1.35],
+							[1.5 / w, 0.75],
+							[2 / w, 1],
+							[0.5, 1]
+						]
+					: [
+							[0, 0.3],
+							[smusso, 1],
+							[0.5, 1]
+						];
 			for (const [x, y] of sezione) {
 				const v = (y * spessore) / SPESSORE_MAX;
 				g.addColorStop(x, rgb(v, v, v));
@@ -224,7 +240,8 @@ export async function mappe(
 				alto.strokeStyle = rgb(v, v, v);
 				alto.lineWidth = 0.7;
 				alto.setLineDash([2.6, 1.2]);
-				for (const x of [2, w - 2]) {
+				const rientro = cimosa ? 3.5 : 2;
+				for (const x of [rientro, w - rientro]) {
 					const [p, q] = bandaDritta(b, sag, d0 + x, d0 + x);
 					alto.beginPath();
 					alto.moveTo(p.x, p.y);
